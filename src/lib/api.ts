@@ -48,7 +48,10 @@ export const api = {
       body: JSON.stringify({ text }),
     }),
 
-  updateTodo: (id: string, patch: { text?: string; completed?: boolean }) =>
+  updateTodo: (
+    id: string,
+    patch: { text?: string; completed?: boolean; position?: number },
+  ) =>
     request<Todo>(`/api/todos/${id}`, {
       method: "PATCH",
       body: JSON.stringify(patch),

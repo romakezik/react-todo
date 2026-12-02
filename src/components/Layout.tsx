@@ -7,6 +7,7 @@ function Layout() {
   return (
     <>
       <nav className="nav">
+        <span className="nav-brand">Мои задачи</span>
         <NavLink to="/" end>
           Главная
         </NavLink>

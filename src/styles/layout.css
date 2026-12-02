@@ -1,7 +1,21 @@
 .container {
-  max-width: 720px;
+  max-width: 900px;
   margin: 0 auto;
   padding: 40px 24px 96px;
+}
+
+@media (min-width: 1024px) {
+  .container.chat-open {
+    max-width: 1360px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .todo-main {
+    min-width: 0;
+  }
 }
 
 .card {
@@ -25,6 +39,24 @@
   background: var(--bg-white);
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.nav-brand::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--primary);
 }
 
 .nav a {
@@ -78,6 +110,10 @@
     height: auto;
     padding: 12px 16px;
     gap: 10px;
+  }
+
+  .nav-brand {
+    justify-content: center;
   }
 
   .nav .user-info {

@@ -10,6 +10,10 @@ function Profile() {
   const completed = todos.filter((t) => t.completed).length;
   const total = todos.length;
   const remaining = total - completed;
+  const today = todos.filter(
+    (t) => new Date(t.created_at).toDateString() === new Date().toDateString(),
+  ).length;
+  const percent = total ? Math.round((completed / total) * 100) : 0;
 
   return (
     <div className="container">
@@ -30,19 +34,42 @@ function Profile() {
 
         <div className="profile-stats">
           {loading ? (
-            <>
-              <span>…</span>
-              <span>…</span>
-              <span>…</span>
-            </>
+            <span className="stats-loading">…</span>
           ) : (
             <>
-              <span>Выполнено: {completed}</span>
-              <span>Всего задач: {total}</span>
-              <span>Осталось: {remaining}</span>
+              <div className="stat-card">
+                <span className="stat-value">{total}</span>
+                <span className="stat-label">Всего</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-value">{completed}</span>
+                <span className="stat-label">Выполнено</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-value">{remaining}</span>
+                <span className="stat-label">Осталось</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-value">{today}</span>
+                <span className="stat-label">За сегодня</span>
+              </div>
             </>
           )}
         </div>
+        {total > 0 && (
+          <>
+            <div
+              className="progress"
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div className="progress-fill" style={{ width: `${percent}%` }} />
+            </div>
+            <p className="progress-text">Выполнено {percent}% задач</p>
+          </>
+        )}
       </div>
 
       <div className="profile-card profile-card--danger">

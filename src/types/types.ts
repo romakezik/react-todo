@@ -4,6 +4,7 @@ export interface Todo {
   completed: boolean;
   user_id: string;
   created_at: string;
+  position: number;
 }
 export type AuthResponse = { user: User; token: string };
 export interface User {

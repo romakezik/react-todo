@@ -128,6 +128,48 @@ function useTodos() {
     }
   };
 
+  const moveTodo = async (id: string, overId: string) => {
+    if (pendingId || id === overId) return;
+    const from = todos.findIndex((t) => t.id === id);
+    const to = todos.findIndex((t) => t.id === overId);
+    if (from === -1 || to === -1) return;
+
+    const snapshot = todos;
+    const next = [...todos];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+
+    setActionError(null);
+    setTodos(next);
+
+    try {
+      await Promise.all(
+        next.map((t, i) =>
+          t.position === i ? null : api.updateTodo(t.id, { position: i }),
+        ),
+      );
+    } catch (e) {
+      setTodos(snapshot);
+      setActionError(e instanceof Error ? e.message : "Не удалось сохранить");
+    }
+  };
+
+  const clearCompleted = async () => {
+    const targets = todos.filter((t) => t.completed);
+    if (targets.length === 0 || pendingId) return;
+
+    const snapshot = todos;
+    setActionError(null);
+    setTodos((prev) => prev.filter((t) => !t.completed));
+
+    try {
+      await Promise.all(targets.map((t) => api.deleteTodo(t.id)));
+    } catch (e) {
+      setTodos(snapshot);
+      setActionError(e instanceof Error ? e.message : "Не удалось удалить");
+    }
+  };
+
   return {
     todos,
     loading,
@@ -138,6 +180,8 @@ function useTodos() {
     toggleTodo,
     deleteTodo,
     editTodo,
+    moveTodo,
+    clearCompleted,
   } as const;
 }
 
