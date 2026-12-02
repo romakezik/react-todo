@@ -113,4 +113,48 @@ describe("useTodos", () => {
     await waitFor(() => expect(result.current.pendingId).toBeNull());
     expect(result.current.todos[0].completed).toBe(true);
   });
+
+  it("moveTodo переносит задачу и сохраняет позиции", async () => {
+    mockApi.getTodos.mockResolvedValueOnce([
+      { ...todo("1", "Молоко"), position: 0 },
+      { ...todo("2", "Хлеб"), position: 1 },
+      { ...todo("3", "Сыр"), position: 2 },
+    ]);
+    mockApi.updateTodo.mockResolvedValue(todo("1", "Молоко"));
+
+    const { result } = renderHook(() => useTodos());
+    await waitFor(() => expect(result.current.todos).toHaveLength(3));
+
+    await act(async () => {
+      await result.current.moveTodo("1", "3");
+    });
+
+    expect(result.current.todos.map((t) => t.text)).toEqual([
+      "Хлеб",
+      "Сыр",
+      "Молоко",
+    ]);
+    expect(mockApi.updateTodo).toHaveBeenCalledWith("2", { position: 0 });
+    expect(mockApi.updateTodo).toHaveBeenCalledWith("3", { position: 1 });
+    expect(mockApi.updateTodo).toHaveBeenCalledWith("1", { position: 2 });
+  });
+
+  it("clearCompleted удаляет только выполненные", async () => {
+    mockApi.getTodos.mockResolvedValueOnce([
+      todo("1", "Молоко", true),
+      todo("2", "Хлеб", false),
+    ]);
+    mockApi.deleteTodo.mockResolvedValue(undefined);
+
+    const { result } = renderHook(() => useTodos());
+    await waitFor(() => expect(result.current.todos).toHaveLength(2));
+
+    await act(async () => {
+      await result.current.clearCompleted();
+    });
+
+    expect(result.current.todos.map((t) => t.text)).toEqual(["Хлеб"]);
+    expect(mockApi.deleteTodo).toHaveBeenCalledTimes(1);
+    expect(mockApi.deleteTodo).toHaveBeenCalledWith("1");
+  });
 });

@@ -126,4 +126,39 @@ describe("Home", () => {
     });
     await waitFor(() => expect(screen.getByRole("checkbox")).toBeChecked());
   });
+
+  it("поиск фильтрует задачи по тексту", async () => {
+    mockApi.getTodos.mockResolvedValueOnce([
+      todo("1", "Купить молоко"),
+      todo("2", "Позвонить маме"),
+    ]);
+    renderWithAuth(<Home />);
+
+    await screen.findByText("Купить молоко");
+    fireEvent.change(screen.getByLabelText("Поиск задач"), {
+      target: { value: "молок" },
+    });
+
+    expect(screen.getByText("Купить молоко")).toBeInTheDocument();
+    expect(screen.queryByText("Позвонить маме")).not.toBeInTheDocument();
+  });
+
+  it("Удалить выполненные удаляет выполненные после подтверждения", async () => {
+    mockApi.getTodos.mockResolvedValueOnce([
+      todo("1", "Молоко", true),
+      todo("2", "Хлеб", false),
+    ]);
+    mockApi.deleteTodo.mockResolvedValue(undefined);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+
+    renderWithAuth(<Home />);
+
+    await screen.findByText("Молоко");
+    fireEvent.click(screen.getByText("Удалить выполненные"));
+
+    await waitFor(() => expect(mockApi.deleteTodo).toHaveBeenCalledTimes(1));
+    expect(mockApi.deleteTodo).toHaveBeenCalledWith("1");
+    expect(screen.queryByText("Молоко")).not.toBeInTheDocument();
+    expect(screen.getByText("Хлеб")).toBeInTheDocument();
+  });
 });
