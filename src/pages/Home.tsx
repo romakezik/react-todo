@@ -151,7 +151,13 @@ function Home() {
                   setDragId(null);
                   setOverId(null);
                 }}
-                className={`todo-item ${todo.completed ? "is-done" : ""} ${dragId === todo.id ? "dragging" : ""} ${overId === todo.id && dragId && dragId !== todo.id ? "drag-over" : ""}`}
+                className={`todo-item ${todo.completed ? "is-done" : ""} ${
+                  dragId === todo.id ? "dragging" : ""
+                } ${
+                  overId === todo.id && dragId && dragId !== todo.id
+                    ? "drag-over"
+                    : ""
+                }`}
               >
                 <input
                   type="checkbox"
@@ -237,6 +243,7 @@ function Home() {
           )}
         </div>
       </section>
+
       <ChatPanel
         key={user?.id ?? "anon"}
         todos={todos}

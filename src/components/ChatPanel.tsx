@@ -22,9 +22,16 @@ interface Props {
   onAddTodo: (text: string) => Promise<void> | void;
   onToggleTodo: (id: string) => Promise<void> | void;
   onDeleteTodo: (id: string) => Promise<void> | void;
+  onOpenChange?: (open: boolean) => void;
 }
 
-function ChatPanel({ todos, onAddTodo, onToggleTodo, onDeleteTodo }: Props) {
+function ChatPanel({
+  todos,
+  onAddTodo,
+  onToggleTodo,
+  onDeleteTodo,
+  onOpenChange,
+}: Props) {
   const { user } = useAuth();
   const KEY = `chat_history_${user?.id ?? "anon"}`;
 
@@ -41,6 +48,11 @@ function ChatPanel({ todos, onAddTodo, onToggleTodo, onDeleteTodo }: Props) {
   const [err, setErr] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const changeOpen = (value: boolean) => {
+    setOpen(value);
+    onOpenChange?.(value);
+  };
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(msgs));
@@ -108,7 +120,7 @@ function ChatPanel({ todos, onAddTodo, onToggleTodo, onDeleteTodo }: Props) {
       {!open && (
         <button
           className="chat-tab"
-          onClick={() => setOpen(true)}
+          onClick={() => changeOpen(true)}
           aria-label="AI-помощник"
         >
           AI
@@ -117,7 +129,9 @@ function ChatPanel({ todos, onAddTodo, onToggleTodo, onDeleteTodo }: Props) {
 
       <aside
         className={`chat-panel ${open ? "chat-panel--open" : ""}`}
-        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") changeOpen(false);
+        }}
       >
         <header className="chat-header">
           <span>AI-помощник</span>
@@ -127,7 +141,7 @@ function ChatPanel({ todos, onAddTodo, onToggleTodo, onDeleteTodo }: Props) {
             </button>
             <button
               className="chat-close"
-              onClick={() => setOpen(false)}
+              onClick={() => changeOpen(false)}
               type="button"
               aria-label="Закрыть"
             >
