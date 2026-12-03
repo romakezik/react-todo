@@ -18,7 +18,6 @@
 
 .btn:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -317,7 +316,6 @@
 }
 
 .todo-checkbox:disabled {
-  cursor: not-allowed;
   opacity: 0.6;
 }
 
@@ -429,7 +427,6 @@
 
 .clear-completed:disabled {
   opacity: 0.4;
-  cursor: not-allowed;
 }
 
 .empty-message {
@@ -601,25 +598,6 @@
 
 .chat-panel--open {
   transform: translateX(0);
-}
-
-/* Широкий экран: чат стоит справа от списка внутри страницы */
-@media (min-width: 1024px) {
-  .container.chat-open .chat-panel {
-    position: sticky;
-    top: 76px;
-    width: 380px;
-    max-width: 380px;
-    height: calc(100vh - 100px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    transform: none;
-  }
-
-  .container.chat-open .chat-panel--open {
-    transform: none;
-  }
 }
 
 .chat-header {

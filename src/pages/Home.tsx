@@ -27,7 +27,6 @@ function Home() {
   const [editText, setEditText] = useState("");
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
-  const [chatOpen, setChatOpen] = useState(false);
   const escapeRef = useRef(false);
 
   const q = query.trim().toLowerCase();
@@ -46,7 +45,7 @@ function Home() {
   const remaining = total - completed;
 
   return (
-    <div className={`container${chatOpen ? " chat-open" : ""}`}>
+    <div className="container">
       <section className="todo-main">
         <h1 className="page-title">Ваши задачи</h1>
 
@@ -151,20 +150,14 @@ function Home() {
                   setDragId(null);
                   setOverId(null);
                 }}
-                className={`todo-item ${todo.completed ? "is-done" : ""} ${
-                  dragId === todo.id ? "dragging" : ""
-                } ${
-                  overId === todo.id && dragId && dragId !== todo.id
-                    ? "drag-over"
-                    : ""
-                }`}
+                className={`todo-item ${todo.completed ? "is-done" : ""} ${dragId === todo.id ? "dragging" : ""} ${overId === todo.id && dragId && dragId !== todo.id ? "drag-over" : ""}`}
               >
                 <input
                   type="checkbox"
                   className="todo-checkbox"
                   checked={todo.completed}
                   onChange={() => toggleTodo(todo.id)}
-                  disabled={pendingId !== null}
+                  disabled={pendingId === todo.id}
                   aria-label={
                     todo.completed ? "Вернуть задачу" : "Отметить задачу"
                   }
@@ -213,7 +206,7 @@ function Home() {
                 <button
                   className="todo-delete"
                   onClick={() => deleteTodo(todo.id)}
-                  disabled={pendingId !== null}
+                  disabled={pendingId === todo.id}
                   aria-label="Удалить задачу"
                   title="Удалить"
                 >
@@ -243,14 +236,12 @@ function Home() {
           )}
         </div>
       </section>
-
       <ChatPanel
         key={user?.id ?? "anon"}
         todos={todos}
         onAddTodo={addTodo}
         onToggleTodo={toggleTodo}
         onDeleteTodo={deleteTodo}
-        onOpenChange={setChatOpen}
       />
     </div>
   );

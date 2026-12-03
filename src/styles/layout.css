@@ -4,20 +4,6 @@
   padding: 40px 24px 96px;
 }
 
-@media (min-width: 1024px) {
-  .container.chat-open {
-    max-width: 1360px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
-    gap: 28px;
-    align-items: start;
-  }
-
-  .todo-main {
-    min-width: 0;
-  }
-}
-
 .card {
   padding: 24px;
   background: var(--bg-white);
